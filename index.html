@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>هۆڵی وەرزشی - سیستەمی بەڕێوەبردنی ئۆنلاین</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn & Noto Sans Arabic for crisp Kurdish typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Noto Sans Arabic', 'sans-serif'],
+                    },
+                    colors: {
+                        gymbg: '#0f0f11',
+                        gymcard: '#18181b',
+                        gymcardhover: '#222226',
+                        gymaccent: '#a3e635', // Vibrant Lime Green
+                        gymaccentdark: '#84cc16',
+                        gymorange: '#f97316',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f0f11;
+            color: #f4f4f5;
+            font-family: 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 84px; /* Space for bottom nav */
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a3e635;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Glass effect for bottom nav and headers */
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Safe area for mobile APK */
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 12px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gymaccent selection:text-black">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gymaccent text-black flex items-center justify-center shadow-lg shadow-gymaccent/20">
+                <i class="fa-solid fa-dumbbell text-xl -rotate-45"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight text-white">پاوەر جیم <span class="text-gymaccent text-xs font-semibold px-1.5 py-0.5 rounded bg-gymaccent/10 mr-1">پڕۆ</span></h1>
+                <p id="connection-status" class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                    چاوەڕێی پەیوەندی ئۆنلاین...
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Cart Quick Button -->
+            <button onclick="openCartModal()" class="relative w-10 h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span id="header-cart-badge" class="hidden absolute -top-1.5 -left-1.5 bg-gymorange text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-gymbg">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 pt-4">
+
+        <!-- ==================== TAB 1: DASHBOARD (داشبۆرد) ==================== -->
+        <section id="tab-dashboard" class="tab-content active space-y-5">
+            <!-- Welcome Banner -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-zinc-900 via-gymcard to-zinc-900 border border-zinc-800 p-5">
+                <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-gymaccent/15 rounded-full blur-2xl"></div>
+                <div class="relative z-10 flex items-center justify-between">
+                    <div class="space-y-1.5">
+                        <span class="inline-block text-xs font-semibold text-gymaccent bg-gymaccent/10 px-2.5 py-1 rounded-lg">سیستەمی ئۆنلاین و ڕاستەوخۆ</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">بەخێربێیت بۆ پاوەر جیم</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">بەڕێوەبردنی بەشداربووان، خشتەی ڕاهێنان و فرۆشگا لە یەک شوێندا.</p>
+                    </div>
+                    <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-gymaccent/10 border border-gymaccent/20 items-center justify-center text-gymaccent text-3xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-gymcard border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-gymaccent/10 text-gymaccent flex items-center justify-center">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full">چالاک</span>
+                    </div>
+                    <div>
+                        <p id="stat-active-members" class="text-2xl font-black text-white">0</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">بەشداربووی چالاک</p>
+                    </div>
+                </div>
+
+                <div class="bg-gymcard border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-gymorange/10 text-gymorange flex items-center justify-center">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <span class="text-[10px] text-gymorange bg-gymorange/10 px-2 py-0.5 rounded-full">ئاگاداری</span>
+                    </div>
+                    <div>
+                        <p id="stat-expiring-members" class="text-2xl font-black text-white">0</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">نزیکە بەسەربچێت</p>
+                    </div>
+                </div>
+
+                <div class="bg-gymcard border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full">ئۆنلاین</span>
+                    </div>
+                    <div>
+                        <p id="stat-orders-count" class="text-2xl font-black text-white">0</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">داواکاریی فرۆشگا</p>
+                    </div>
+                </div>
+
+                <div class="bg-gymcard border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                            <i class="fa-solid fa-dumbbell"></i>
+                        </div>
+                        <span class="text-[10px] text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full">خشتە</span>
+                    </div>
+                    <div>
+                        <p id="stat-workouts-count" class="text-2xl font-black text-white">0</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">بەرنامەی ڕاهێنان</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div>
+                <h3 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-zap text-gymaccent"></i> کردارە خێراکان
+                </h3>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="switchTab('members'); openMemberModal();" class="bg-gymcard hover:bg-gymcardhover border border-zinc-800 rounded-2xl p-3 flex flex-col items-center gap-2 transition active:scale-95">
+                        <div class="w-10 h-10 rounded-full bg-gymaccent text-black flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-zinc-200">ئەندامی نوێ</span>
+                    </button>
+                    <button onclick="switchTab('plans');" class="bg-gymcard hover:bg-gymcardhover border border-zinc-800 rounded-2xl p-3 flex flex-col items-center gap-2 transition active:scale-95">
+                        <div class="w-10 h-10 rounded-full bg-zinc-800 text-purple-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-zinc-200">خشتەی ڕاهێنان</span>
+                    </button>
+                    <button onclick="switchTab('store');" class="bg-gymcard hover:bg-gymcardhover border border-zinc-800 rounded-2xl p-3 flex flex-col items-center gap-2 transition active:scale-95">
+                        <div class="w-10 h-10 rounded-full bg-zinc-800 text-gymorange flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-zinc-200">فرۆشگا</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Expiring Soon Alert List -->
+            <div class="bg-gymcard border border-zinc-800/80 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-gymorange"></i> کۆتایی هاتنی نزیک
+                    </h3>
+                    <button onclick="switchTab('members')" class="text-xs text-gymaccent hover:underline">هەمووی ببینە</button>
+                </div>
+                <div id="dashboard-expiring-list" class="space-y-2.5">
+                    <p class="text-xs text-zinc-500 text-center py-4">هەموو بەشداربووان چالاکن و کێشەیان نییە.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MEMBERS (بەشداربووان) ==================== -->
+        <section id="tab-members" class="tab-content space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-bold text-white">بەشداربووان</h2>
+                    <p class="text-xs text-zinc-400">تۆمارکردن، نوێکردنەوە و چاودێری ئەندامان</p>
+                </div>
+                <button onclick="openMemberModal()" class="bg-gymaccent hover:bg-gymaccentdark text-black font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-gymaccent/15 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i> زیادکردنی ئەندام
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                <input id="member-search" type="text" oninput="renderMembers()" placeholder="گەڕان بەدوای ناو، مۆبایل یان کۆد..." class="w-full bg-gymcard border border-zinc-800 rounded-xl pr-10 pl-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gymaccent transition">
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="setMemberFilter('all')" id="filter-all" class="member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymaccent text-black whitespace-nowrap transition">هەمووی</button>
+                <button onclick="setMemberFilter('active')" id="filter-active" class="member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymcard text-zinc-400 border border-zinc-800 whitespace-nowrap transition">چالاک</button>
+                <button onclick="setMemberFilter('expiring')" id="filter-expiring" class="member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymcard text-zinc-400 border border-zinc-800 whitespace-nowrap transition">نزیکە بەسەربچێت</button>
+                <button onclick="setMemberFilter('expired')" id="filter-expired" class="member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymcard text-zinc-400 border border-zinc-800 whitespace-nowrap transition">بەسەرچووە</button>
+            </div>
+
+            <!-- Members List -->
+            <div id="members-list" class="space-y-3">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: WORKOUT & DIET PLANS (خشتەی ڕاهێنان و خۆراک) ==================== -->
+        <section id="tab-plans" class="tab-content space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">ڕاهێنان و خۆراک</h2>
+                    <p class="text-xs text-zinc-400">خشتەی ڕۆژانەی ماسولکەکان و سیستەمی خۆراکی</p>
+                </div>
+                <button onclick="openPlanModal()" class="bg-gymaccent hover:bg-gymaccentdark text-black font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i> زیادکردنی خشتە
+                </button>
+            </div>
+
+            <!-- Sub-tabs -->
+            <div class="grid grid-cols-2 bg-gymcard p-1 rounded-xl border border-zinc-800">
+                <button id="subtab-btn-workout" onclick="switchPlanSubtab('workout')" class="py-2 rounded-lg text-xs font-bold bg-zinc-800 text-gymaccent transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-dumbbell"></i> خشتەی ڕاهێنان
+                </button>
+                <button id="subtab-btn-diet" onclick="switchPlanSubtab('diet')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-utensils"></i> خشتەی خۆراک
+                </button>
+            </div>
+
+            <!-- Workout Plans Container -->
+            <div id="plans-workout-container" class="space-y-3">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Diet Plans Container -->
+            <div id="plans-diet-container" class="space-y-3 hidden">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: STORE (فرۆشگا) ==================== -->
+        <section id="tab-store" class="tab-content space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-bold text-white">فرۆشگای تەواوکەرەکان</h2>
+                    <p class="text-xs text-zinc-400">پڕۆتین، کریاتین و ڤیتامینە ئۆرجیناڵەکان</p>
+                </div>
+                <button onclick="openProductModal()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-plus text-gymaccent"></i> کاڵای نوێ
+                </button>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-2 gap-3">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Recent Orders Section (Admin view) -->
+            <div class="pt-4 border-t border-zinc-800/80">
+                <h3 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-sky-400"></i> دوایین داواکارییەکان (ئۆنلاین)
+                </h3>
+                <div id="store-orders-list" class="space-y-2.5">
+                    <p class="text-xs text-zinc-500 text-center py-4">هێشتا هیچ داواکارییەک نەنێردراوە.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Mobile APK Optimized) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-zinc-800/90 safe-bottom">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-gymaccent transition">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] font-bold">داشبۆرد</span>
+            </button>
+            <button onclick="switchTab('members')" id="nav-members" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
+                <i class="fa-solid fa-users text-lg"></i>
+                <span class="text-[10px] font-bold">بەشداربووان</span>
+            </button>
+            <button onclick="switchTab('plans')" id="nav-plans" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
+                <i class="fa-solid fa-dumbbell text-lg"></i>
+                <span class="text-[10px] font-bold">ڕاهێنان</span>
+            </button>
+            <button onclick="switchTab('store')" id="nav-store" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 hover:text-zinc-300 transition">
+                <i class="fa-solid fa-store text-lg"></i>
+                <span class="text-[10px] font-bold">فرۆشگا</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add Member Modal -->
+    <div id="modal-member" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-gymcard border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-gymaccent"></i> تۆمارکردنی ئەندامی نوێ
+                </h3>
+                <button onclick="closeModal('modal-member')" class="text-zinc-400 hover:text-white w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-member" onsubmit="handleAddMember(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">ناوی تەواو</label>
+                    <input type="text" id="m-name" required placeholder="بۆ نموونە: کاروان ئەحمەد" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">ژمارەی مۆبایل</label>
+                    <input type="tel" id="m-phone" required placeholder="0770 123 4567" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent text-left" dir="ltr">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">جۆری بەشداریکردن</label>
+                        <select id="m-plan" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                            <option value="30">مانگانە (٣٠ ڕۆژ)</option>
+                            <option value="90">٣ مانگ (٩٠ ڕۆژ)</option>
+                            <option value="365">ساڵانە (٣٦٥ ڕۆژ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">بەرواری دەستپێک</label>
+                        <input type="date" id="m-start" required class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gymaccent hover:bg-gymaccentdark text-black font-bold py-3 rounded-xl mt-2 transition">
+                    تۆمارکردنی بەشداربوو
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Workout / Diet Plan Modal -->
+    <div id="modal-plan" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-gymcard border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-gymaccent"></i> زیادکردنی خشتەی نوێ
+                </h3>
+                <button onclick="closeModal('modal-plan')" class="text-zinc-400 hover:text-white w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <select id="plan-type-select" onchange="togglePlanFormFields()" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <option value="workout">خشتەی ڕاهێنان (Workout)</option>
+                    <option value="diet">خشتەی خۆراک (Diet / Meal)</option>
+                </select>
+
+                <!-- Workout Fields -->
+                <form id="form-workout" onsubmit="handleAddWorkout(event)" class="space-y-3">
+                    <input type="text" id="w-day" required placeholder="ڕۆژی هەفتە (نموونە: شەممە)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <input type="text" id="w-muscle" required placeholder="ماسولکە (نموونە: سنگ و بایسێپس)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <input type="text" id="w-member" placeholder="ناوی یاریزان (ئارەزوومەندانە - گشتی)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <textarea id="w-exercises" required rows="3" placeholder="یارییەکان (لە هەر دێڕێکدا یەک یاری بنووسە، نموونە: بەنچ پرێس ٤×١٠)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent"></textarea>
+                    <button type="submit" class="w-full bg-gymaccent text-black font-bold py-3 rounded-xl transition">پاشەکەوتکردنی ڕاهێنان</button>
+                </form>
+
+                <!-- Diet Fields -->
+                <form id="form-diet" onsubmit="handleAddDiet(event)" class="space-y-3 hidden">
+                    <input type="text" id="d-title" required placeholder="ناوی ژەم (نموونە: نانی بەیانی)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <input type="text" id="d-foods" required placeholder="پێکهاتەکان (نموونە: ٤ هێلکە، شۆفان، مۆز)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="d-cal" required placeholder="کالۆری" class="bg-gymbg border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gymaccent">
+                        <input type="number" id="d-pro" required placeholder="پڕۆتین (گم)" class="bg-gymbg border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gymaccent">
+                        <input type="number" id="d-carb" required placeholder="کارب (گم)" class="bg-gymbg border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    </div>
+                    <button type="submit" class="w-full bg-gymorange text-white font-bold py-3 rounded-xl transition">پاشەکەوتکردنی خۆراک</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="modal-product" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-gymcard border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-box-open text-gymaccent"></i> زیادکردنی کاڵای نوێ
+                </h3>
+                <button onclick="closeModal('modal-product')" class="text-zinc-400 hover:text-white w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-product" onsubmit="handleAddProduct(event)" class="space-y-3">
+                <input type="text" id="p-name" required placeholder="ناوی کاڵا (نموونە: Whey Gold Standard)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                <input type="number" id="p-price" required placeholder="نرخ بە دینار (نموونە: 65000)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                <input type="text" id="p-desc" required placeholder="وەسفێکی کورت (نموونە: ٢.٢ کیلۆگرام - تامی چۆکۆلات)" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                <select id="p-category" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gymaccent">
+                    <option value="پڕۆتین">پڕۆتین</option>
+                    <option value="کریاتین">کریاتین</option>
+                    <option value="وزەبەخش">وزەبەخش (Pre-Workout)</option>
+                    <option value="ڤیتامین">ڤیتامین و ئامینۆ</option>
+                </select>
+                <button type="submit" class="w-full bg-gymaccent text-black font-bold py-3 rounded-xl transition">زیادکردن بۆ فرۆشگا</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Modal -->
+    <div id="modal-cart" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-gymcard border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-gymorange"></i> سەبەتەی کڕین
+                </h3>
+                <button onclick="closeModal('modal-cart')" class="text-zinc-400 hover:text-white w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items-list" class="flex-1 overflow-y-auto space-y-2.5 mb-4 pr-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="border-t border-zinc-800 pt-3 space-y-3">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-zinc-400">کۆی گشتی:</span>
+                    <span id="cart-total-price" class="font-black text-lg text-gymaccent">0 دینار</span>
+                </div>
+                <form id="form-order" onsubmit="handleSubmitOrder(event)" class="space-y-2">
+                    <input type="text" id="o-name" required placeholder="ناوی کڕیار" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-gymorange">
+                    <input type="tel" id="o-phone" required placeholder="ژمارەی مۆبایل" class="w-full bg-gymbg border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-gymorange text-left" dir="ltr">
+                    <button type="submit" id="btn-submit-order" class="w-full bg-gymorange hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> ناردنی داواکاری
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] hidden bg-zinc-900 border border-gymaccent/50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-gymaccent"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global State
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'power-gym-kurdish-app';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        let members = [];
+        let workouts = [];
+        let diets = [];
+        let products = [];
+        let orders = [];
+        let cart = [];
+        let currentMemberFilter = 'all';
+
+        // Default sample data (used when database is empty initially)
+        const defaultWorkouts = [
+            { id: 'def-w1', day: 'شەممە', muscle: 'سنگ و بایسێپس (Chest & Biceps)', member: 'گشتی', exercises: 'بەنچ پرێس ٤×١٠\nئینکلاین دەمبڵ ٣×١٢\nفڵای ئامێر ٣×١٥\nبایسێپس بار ٤×١٠\nهامەر کێرڵ ٣×١٢' },
+            { id: 'def-w2', day: 'یەکشەممە', muscle: 'پشت و ترایسێپس (Back & Triceps)', member: 'گشتی', exercises: 'لات پولداون ٤×١٠\nسیتد ڕۆو ٣×١٢\nتی-بار ٣×١٠\nترایسێپس پۆشداون ٤×١٢\nئۆڤەرهێد دەمبڵ ٣×١٢' },
+            { id: 'def-w3', day: 'دووشەممە', muscle: 'شان و قاچ (Shoulders & Legs)', member: 'گشتی', exercises: 'سکوات ٤×١٠\nلێگ پرێس ٣×١٢\nشۆڵدەر پرێس دەمبڵ ٤×١٠\nلاتێڕاڵ ڕەیس ٤×١٥\nکاڵف ڕەیس ٤×٢٠' }
+        ];
+
+        const defaultDiets = [
+            { id: 'def-d1', title: 'نانی بەیانی (وزەبەخش)', foods: '٤ هێلکەی کوڵاو + ٨٠ گم شۆفان + ١ مۆز + ١ کەوچک هەنگوین', cal: 580, pro: 34, carb: 68 },
+            { id: 'def-d2', title: 'نانی نیوەڕۆ (ماسولکەسازی)', foods: '٢٠٠ گم سنگی مریشک + ١٥٠ گم برنجی قاوەیی + زەڵاتەی سەوزە', cal: 520, pro: 48, carb: 55 },
+            { id: 'def-d3', title: 'پێش ڕاهێنان و دوای ڕاهێنان', foods: '١ سکووپ وەی پڕۆتین + ١ سێوی سەوز + ٢٥ گم بادەم', cal: 310, pro: 28, carb: 25 }
+        ];
+
+        const defaultProducts = [
+            { id: 'def-p1', name: 'Gold Standard Whey', price: 75000, desc: '٢.٢ کیلۆگرام - ٢٤ گم پڕۆتین لە هەر سکووپێکدا', category: 'پڕۆتین', icon: 'fa-jar' },
+            { id: 'def-p2', name: 'Creatine Monohydrate', price: 35000, desc: '٣٠٠ گرام - ٦٠ سکووپ بۆ هێز و قەبارەی ماسولکە', category: 'کریاتین', icon: 'fa-flask' },
+            { id: 'def-p3', name: 'C4 Original Pre-Workout', price: 40000, desc: '٦٠ سکووپ - وزەیەکی بەهێز پێش ڕاهێنان', category: 'وزەبەخش', icon: 'fa-bolt' },
+            { id: 'def-p4', name: 'BCAA + Electrolytes', price: 30000, desc: 'پاراستنی ماسولکە و ڕێگری لە ماندووبوون', category: 'ڤیتامین', icon: 'fa-capsules' }
+        ];
+
+        // Initialize Firebase
+        async function initFirebase() {
+            const statusEl = document.getElementById('connection-status');
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-gymaccent"></span> پەیوەندی ئۆنلاین چالاکە`;
+                    subscribeToData();
+                } else {
+                    throw new Error("Local preview mode");
+                }
+            } catch (error) {
+                console.warn("Running in fallback/local mode:", error.message);
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-gymorange"></span> دۆخی ناوخۆیی (تاقیکردنەوە)`;
+                // Load initial demo data
+                workouts = [...defaultWorkouts];
+                diets = [...defaultDiets];
+                products = [...defaultProducts];
+                members = [
+                    { id: 'm1', code: 'PG-1001', name: 'ئارام محەمەد', phone: '0770 111 2233', planDays: 30, startDate: new Date().toISOString().split('T')[0], expiryDate: addDaysToDate(new Date().toISOString().split('T')[0], 25) },
+                    { id: 'm2', code: 'PG-1002', name: 'سۆران عەلی', phone: '0750 444 5566', planDays: 30, startDate: new Date().toISOString().split('T')[0], expiryDate: addDaysToDate(new Date().toISOString().split('T')[0], 3) }
+                ];
+                refreshAllUI();
+            }
+        }
+
+        // Firestore Real-time Subscriptions (Following strict Rule 1 & 2)
+        function subscribeToData() {
+            if (!db || !currentUser) return;
+
+            const basePath = ['artifacts', appId, 'public', 'data'];
+
+            // Members
+            onSnapshot(collection(db, ...basePath, 'members'), (snap) => {
+                members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                refreshAllUI();
+            }, (err) => console.error("Members snapshot error:", err));
+
+            // Workouts
+            onSnapshot(collection(db, ...basePath, 'workouts'), (snap) => {
+                const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                workouts = fetched.length > 0 ? fetched : [...defaultWorkouts];
+                renderWorkouts();
+                updateStats();
+            }, (err) => console.error("Workouts snapshot error:", err));
+
+            // Diets
+            onSnapshot(collection(db, ...basePath, 'diets'), (snap) => {
+                const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                diets = fetched.length > 0 ? fetched : [...defaultDiets];
+                renderDiets();
+            }, (err) => console.error("Diets snapshot error:", err));
+
+            // Products
+            onSnapshot(collection(db, ...basePath, 'products'), (snap) => {
+                const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                products = fetched.length > 0 ? fetched : [...defaultProducts];
+                renderProducts();
+            }, (err) => console.error("Products snapshot error:", err));
+
+            // Orders
+            onSnapshot(collection(db, ...basePath, 'orders'), (snap) => {
+                orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderOrders();
+                updateStats();
+            }, (err) => console.error("Orders snapshot error:", err));
+        }
+
+        // Helper Functions
+        function addDaysToDate(dateStr, days) {
+            const d = new Date(dateStr);
+            d.setDate(d.getDate() + Number(days));
+            return d.toISOString().split('T')[0];
+        }
+
+        function getRemainingDays(expiryStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const exp = new Date(expiryStr);
+            exp.setHours(0, 0, 0, 0);
+            return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function getMemberStatus(days) {
+            if (days < 0) return { key: 'expired', label: 'بەسەرچووە', cls: 'bg-red-500/15 text-red-400 border-red-500/30' };
+            if (days <= 5) return { key: 'expiring', label: 'نزیکە بەسەربچێت', cls: 'bg-gymorange/15 text-gymorange border-gymorange/30' };
+            return { key: 'active', label: 'چالاک', cls: 'bg-gymaccent/15 text-gymaccent border-gymaccent/30' };
+        }
+
+        function formatIQD(num) {
+            return Number(num).toLocaleString('en-US') + ' دینار';
+        }
+
+        // UI Toast
+        window.showToast = function(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+            toastMsg.textContent = msg;
+            toastIcon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-gymaccent';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        };
+
+        // Navigation
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-gymaccent');
+                btn.classList.add('text-zinc-500');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.add('text-gymaccent');
+            activeBtn.classList.remove('text-zinc-500');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.switchPlanSubtab = function(sub) {
+            const wBtn = document.getElementById('subtab-btn-workout');
+            const dBtn = document.getElementById('subtab-btn-diet');
+            const wCon = document.getElementById('plans-workout-container');
+            const dCon = document.getElementById('plans-diet-container');
+
+            if (sub === 'workout') {
+                wBtn.className = 'py-2 rounded-lg text-xs font-bold bg-zinc-800 text-gymaccent transition flex items-center justify-center gap-2';
+                dBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 transition flex items-center justify-center gap-2';
+                wCon.classList.remove('hidden');
+                dCon.classList.add('hidden');
+            } else {
+                dBtn.className = 'py-2 rounded-lg text-xs font-bold bg-zinc-800 text-gymorange transition flex items-center justify-center gap-2';
+                wBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 transition flex items-center justify-center gap-2';
+                dCon.classList.remove('hidden');
+                wCon.classList.add('hidden');
+            }
+        };
+
+        // Modals
+        window.openMemberModal = function() {
+            document.getElementById('m-start').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-member').classList.remove('hidden');
+        };
+        window.openPlanModal = function() {
+            document.getElementById('modal-plan').classList.remove('hidden');
+        };
+        window.openProductModal = function() {
+            document.getElementById('modal-product').classList.remove('hidden');
+        };
+        window.openCartModal = function() {
+            renderCart();
+            document.getElementById('modal-cart').classList.remove('hidden');
+        };
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+        };
+        window.togglePlanFormFields = function() {
+            const type = document.getElementById('plan-type-select').value;
+            document.getElementById('form-workout').classList.toggle('hidden', type !== 'workout');
+            document.getElementById('form-diet').classList.toggle('hidden', type !== 'diet');
+        };
+
+        // ==================== MEMBERS CRUD ====================
+        window.handleAddMember = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('m-name').value.trim();
+            const phone = document.getElementById('m-phone').value.trim();
+            const planDays = Number(document.getElementById('m-plan').value);
+            const startDate = document.getElementById('m-start').value;
+            const expiryDate = addDaysToDate(startDate, planDays);
+            const code = 'PG-' + Math.floor(1000 + Math.random() * 9000);
+
+            const newMember = { code, name, phone, planDays, startDate, expiryDate, createdAt: Date.now() };
+
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'members'), newMember);
+                } else {
+                    members.unshift({ id: 'local-' + Date.now(), ...newMember });
+                    refreshAllUI();
+                }
+                closeModal('modal-member');
+                e.target.reset();
+                showToast('بەشداربووی نوێ بە سەرکەوتوویی تۆمارکرا');
+            } catch (err) {
+                console.error(err);
+                showToast('هەڵەیەک ڕوویدا لە کاتی تۆمارکردن', true);
+            }
+        };
+
+        window.renewMember = async function(id, currentExpiry) {
+            const baseDate = getRemainingDays(currentExpiry) > 0 ? currentExpiry : new Date().toISOString().split('T')[0];
+            const newExpiry = addDaysToDate(baseDate, 30);
+            try {
+                if (db && currentUser) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', id), { expiryDate: newExpiry });
+                } else {
+                    const m = members.find(x => x.id === id);
+                    if (m) m.expiryDate = newExpiry;
+                    refreshAllUI();
+                }
+                showToast('بەشداریکردن بۆ ٣٠ ڕۆژی تر نوێکرایەوە');
+            } catch (err) {
+                console.error(err);
+                showToast('هەڵە لە نوێکردنەوەدا', true);
+            }
+        };
+
+        window.deleteMember = async function(id) {
+            try {
+                if (db && currentUser) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', id));
+                } else {
+                    members = members.filter(x => x.id !== id);
+                    refreshAllUI();
+                }
+                showToast('بەشداربوو سڕایەوە');
+            } catch (err) {
+                console.error(err);
+                showToast('هەڵە لە سڕینەوەدا', true);
+            }
+        };
+
+        window.setMemberFilter = function(filter) {
+            currentMemberFilter = filter;
+            document.querySelectorAll('.member-filter-btn').forEach(btn => {
+                btn.className = 'member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymcard text-zinc-400 border border-zinc-800 whitespace-nowrap transition';
+            });
+            document.getElementById(`filter-${filter}`).className = 'member-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gymaccent text-black whitespace-nowrap transition';
+            renderMembers();
+        };
+
+        // ==================== PLANS CRUD ====================
+        window.handleAddWorkout = async function(e) {
+            e.preventDefault();
+            const data = {
+                day: document.getElementById('w-day').value.trim(),
+                muscle: document.getElementById('w-muscle').value.trim(),
+                member: document.getElementById('w-member').value.trim() || 'گشتی',
+                exercises: document.getElementById('w-exercises').value.trim(),
+                createdAt: Date.now()
+            };
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'workouts'), data);
+                } else {
+                    workouts.unshift({ id: 'w-' + Date.now(), ...data });
+                    renderWorkouts();
+                    updateStats();
+                }
+                closeModal('modal-plan');
+                e.target.reset();
+                showToast('خشتەی ڕاهێنان زیادکرا');
+            } catch (err) {
+                showToast('هەڵە لە پاشەکەوتکردن', true);
+            }
+        };
+
+        window.handleAddDiet = async function(e) {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('d-title').value.trim(),
+                foods: document.getElementById('d-foods').value.trim(),
+                cal: Number(document.getElementById('d-cal').value),
+                pro: Number(document.getElementById('d-pro').value),
+                carb: Number(document.getElementById('d-carb').value),
+                createdAt: Date.now()
+            };
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'diets'), data);
+                } else {
+                    diets.unshift({ id: 'd-' + Date.now(), ...data });
+                    renderDiets();
+                }
+                closeModal('modal-plan');
+                e.target.reset();
+                switchPlanSubtab('diet');
+                showToast('خشتەی خۆراک زیادکرا');
+            } catch (err) {
+                showToast('هەڵە لە پاشەکەوتکردن', true);
+            }
+        };
+
+        // ==================== STORE & CART CRUD ====================
+        window.handleAddProduct = async function(e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('p-name').value.trim(),
+                price: Number(document.getElementById('p-price').value),
+                desc: document.getElementById('p-desc').value.trim(),
+                category: document.getElementById('p-category').value,
+                icon: 'fa-jar',
+                createdAt: Date.now()
+            };
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'products'), data);
+                } else {
+                    products.unshift({ id: 'p-' + Date.now(), ...data });
+                    renderProducts();
+                }
+                closeModal('modal-product');
+                e.target.reset();
+                showToast('کاڵای نوێ زیادکرا بۆ فرۆشگا');
+            } catch (err) {
+                showToast('هەڵە لە زیادکردنی کاڵا', true);
+            }
+        };
+
+        window.addToCart = function(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+            }
+            updateCartBadge();
+            showToast(`${prod.name} خرایە سەبەتەوە`);
+        };
+
+        window.changeCartQty = function(productId, delta) {
+            const item = cart.find(c => c.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.id !== productId);
+            }
+            updateCartBadge();
+            renderCart();
+        };
+
+        function updateCartBadge() {
+            const count = cart.reduce((sum, i) => sum + i.qty, 0);
+            const badge = document.getElementById('header-cart-badge');
+            badge.textContent = count;
+            badge.classList.toggle('hidden', count === 0);
+        }
+
+        window.handleSubmitOrder = async function(e) {
+            e.preventDefault();
+            if (cart.length === 0) {
+                showToast('سەبەتەکەت بەتاڵە!', true);
+                return;
+            }
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const orderData = {
+                customerName: document.getElementById('o-name').value.trim(),
+                customerPhone: document.getElementById('o-phone').value.trim(),
+                itemsSummary: cart.map(i => `${i.name} (×${i.qty})`).join('، '),
+                totalPrice: total,
+                date: new Date().toLocaleDateString('ku'),
+                createdAt: Date.now()
+            };
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderData);
+                } else {
+                    orders.unshift({ id: 'o-' + Date.now(), ...orderData });
+                    renderOrders();
+                    updateStats();
+                }
+                cart = [];
+                updateCartBadge();
+                closeModal('modal-cart');
+                e.target.reset();
+                showToast('داواکارییەکەت بە سەرکەوتوویی نێردرا!');
+            } catch (err) {
+                showToast('هەڵە لە ناردنی داواکاری', true);
+            }
+        };
+
+        // ==================== RENDER FUNCTIONS ====================
+        function refreshAllUI() {
+            updateStats();
+            renderMembers();
+            renderWorkouts();
+            renderDiets();
+            renderProducts();
+            renderOrders();
+        }
+
+        function updateStats() {
+            let activeCount = 0;
+            let expiringCount = 0;
+            const expiringMembers = [];
+
+            members.forEach(m => {
+                const days = getRemainingDays(m.expiryDate);
+                if (days >= 0) activeCount++;
+                if (days >= 0 && days <= 5) {
+                    expiringCount++;
+                    expiringMembers.push({ ...m, days });
+                }
+            });
+
+            document.getElementById('stat-active-members').textContent = activeCount;
+            document.getElementById('stat-expiring-members').textContent = expiringCount;
+            document.getElementById('stat-orders-count').textContent = orders.length;
+            document.getElementById('stat-workouts-count').textContent = workouts.length;
+
+            // Render Dashboard expiring list
+            const expList = document.getElementById('dashboard-expiring-list');
+            if (expiringMembers.length === 0) {
+                expList.innerHTML = `<p class="text-xs text-zinc-500 text-center py-3">هەموو بەشداربووان چالاکن و کێشەیان نییە.</p>`;
+            } else {
+                expList.innerHTML = expiringMembers.slice(0, 4).map(m => `
+                    <div class="flex items-center justify-between bg-gymbg border border-zinc-800/80 rounded-xl p-3">
+                        <div>
+                            <p class="text-sm font-bold text-white">${m.name}</p>
+                            <p class="text-[11px] text-gymorange">تەنها ${m.days} ڕۆژی ماوە (${m.expiryDate})</p>
+                        </div>
+                        <button onclick="renewMember('${m.id}', '${m.expiryDate}')" class="bg-gymaccent/15 hover:bg-gymaccent text-gymaccent hover:text-black text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                            نوێکردنەوە
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        window.renderMembers = function() {
+            const query = document.getElementById('member-search').value.trim().toLowerCase();
+            const listEl = document.getElementById('members-list');
+
+            const filtered = members.filter(m => {
+                const days = getRemainingDays(m.expiryDate);
+                const status = getMemberStatus(days).key;
+                const matchesFilter = currentMemberFilter === 'all' || status === currentMemberFilter;
+                const matchesSearch = !query || m.name.toLowerCase().includes(query) || m.phone.includes(query) || (m.code && m.code.toLowerCase().includes(query));
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="bg-gymcard border border-zinc-800 rounded-2xl p-8 text-center text-zinc-500 text-sm">هیچ بەشداربوویەک نەدۆزرایەوە.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(m => {
+                const days = getRemainingDays(m.expiryDate);
+                const st = getMemberStatus(days);
+                return `
+                <div class="bg-gymcard border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-zinc-800 flex items-center justify-center text-gymaccent font-black text-base">
+                                ${m.name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-white text-sm">${m.name}</h4>
+                                    <span class="text-[10px] font-mono text-zinc-400 bg-zinc-800 px-1.5 py-0.5 rounded">${m.code || 'PG'}</span>
+                                </div>
+                                <p class="text-xs text-zinc-400 mt-0.5" dir="ltr">${m.phone}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${st.cls}">${st.label}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-gymbg rounded-xl px-3 py-2 border border-zinc-800/60">
+                        <span class="text-zinc-400">کۆتایی: <strong class="text-zinc-200">${m.expiryDate}</strong></span>
+                        <span class="font-bold ${days < 0 ? 'text-red-400' : (days <= 5 ? 'text-gymorange' : 'text-gymaccent')}">
+                            ${days < 0 ? `${Math.abs(days)} ڕۆژ بەسەرچووە` : `${days} ڕۆژ ماوە`}
+                        </span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="renewMember('${m.id}', '${m.expiryDate}')" class="flex-1 bg-gymaccent/15 hover:bg-gymaccent text-gymaccent hover:text-black font-bold text-xs py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate"></i> نوێکردنەوە (+٣٠ ڕۆژ)
+                        </button>
+                        <button onclick="deleteMember('${m.id}')" class="w-10 bg-zinc-800 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 rounded-xl transition flex items-center justify-center">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        function renderWorkouts() {
+            const container = document.getElementById('plans-workout-container');
+            container.innerHTML = workouts.map(w => `
+                <div class="bg-gymcard border border-zinc-800/90 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-black bg-gymaccent px-2.5 py-1 rounded-lg">${w.day}</span>
+                        <span class="text-[11px] text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-user text-[10px] ml-1"></i>${w.member}</span>
+                    </div>
+                    <h4 class="text-base font-bold text-white">${w.muscle}</h4>
+                    <div class="bg-gymbg rounded-xl p-3 border border-zinc-800/70 space-y-1.5">
+                        ${w.exercises.split('\n').map(line => `
+                            <div class="flex items-center gap-2 text-xs text-zinc-300">
+                                <i class="fa-solid fa-angle-left text-gymaccent"></i>
+                                <span>${line}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDiets() {
+            const container = document.getElementById('plans-diet-container');
+            container.innerHTML = diets.map(d => `
+                <div class="bg-gymcard border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bowl-food text-gymorange"></i> ${d.title}
+                        </h4>
+                        <span class="text-xs font-bold text-gymorange bg-gymorange/10 px-2.5 py-1 rounded-lg">${d.cal} کالۆری</span>
+                    </div>
+                    <p class="text-xs text-zinc-300 leading-relaxed bg-gymbg p-3 rounded-xl border border-zinc-800/60">${d.foods}</p>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-zinc-800/60 rounded-lg py-1.5 text-xs">
+                            <span class="text-zinc-400">پڕۆتین: </span><strong class="text-gymaccent">${d.pro} گم</strong>
+                        </div>
+                        <div class="bg-zinc-800/60 rounded-lg py-1.5 text-xs">
+                            <span class="text-zinc-400">کارب: </span><strong class="text-sky-400">${d.carb} گم</strong>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="bg-gymcard border border-zinc-800/90 rounded-2xl p-3 flex flex-col justify-between">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-zinc-700/50 flex items-center justify-center relative mb-3">
+                            <i class="fa-solid ${p.icon || 'fa-jar'} text-3xl text-gymaccent/80"></i>
+                            <span class="absolute top-2 right-2 text-[9px] font-bold bg-black/60 text-zinc-300 px-2 py-0.5 rounded-full">${p.category}</span>
+                        </div>
+                        <h4 class="font-bold text-white text-xs sm:text-sm line-clamp-1">${p.name}</h4>
+                        <p class="text-[11px] text-zinc-400 mt-1 line-clamp-2 leading-snug">${p.desc}</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-zinc-800/80 space-y-2">
+                        <p class="font-black text-gymaccent text-sm">${formatIQD(p.price)}</p>
+                        <button onclick="addToCart('${p.id}')" class="w-full bg-zinc-800 hover:bg-gymaccent text-white hover:text-black font-bold text-[11px] py-2 rounded-xl transition flex items-center justify-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-cart-plus"></i> زیادکردن بۆ سەبەتە
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-zinc-500 text-xs">سەبەتەکەت بەتاڵە.</div>`;
+                totalEl.textContent = '0 دینار';
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                <div class="flex items-center justify-between bg-gymbg border border-zinc-800 rounded-xl p-3">
+                    <div>
+                        <p class="text-xs font-bold text-white">${item.name}</p>
+                        <p class="text-[11px] text-gymaccent mt-0.5">${formatIQD(sub)}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-zinc-800 text-white text-xs flex items-center justify-center">-</button>
+                        <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-zinc-800 text-white text-xs flex items-center justify-center">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+            totalEl.textContent = formatIQD(total);
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('store-orders-list');
+            if (orders.length === 0) {
+                list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-3">هێشتا هیچ داواکارییەک نەنێردراوە.</p>`;
+                return;
+            }
+            list.innerHTML = orders.map(o => `
+                <div class="bg-gymcard border border-zinc-800 rounded-xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">${o.customerName} <span class="text-zinc-500 font-normal" dir="ltr">(${o.customerPhone})</span></span>
+                        <span class="text-xs font-bold text-gymaccent">${formatIQD(o.totalPrice)}</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400">${o.itemsSummary}</p>
+                </div>
+            `).join('');
+        }
+
+        // Start App
+        initFirebase();
+    </script>
+</body>
+</html>
